@@ -7,397 +7,498 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mileage">
-<meta name="theme-color" content="#f2f2f7">
-<title>Mileage Log</title>
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Mileage</title>
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--text:#000;--sub:#6e6e73;--line:#e5e5ea;--accent:#007aff;--danger:#ff3b30;--green:#248a3d;--segon:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#98989f;--line:#38383a;--accent:#0a84ff;--danger:#ff453a;--green:#30d158;--segon:#636366}}
+:root{
+  --bg:#F2F2F7;--card:#FFFFFF;--text:#000;--sub:rgba(60,60,67,.6);--ter:rgba(60,60,67,.3);
+  --sep:rgba(60,60,67,.16);--fill:rgba(118,118,128,.12);--blue:#007AFF;--green:#248A3D;--red:#FF3B30;
+  --glass:rgba(249,249,249,.78);--segon:#FFFFFF;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+  --rd:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000;--card:#1C1C1E;--text:#fff;--sub:rgba(235,235,245,.6);--ter:rgba(235,235,245,.3);
+  --sep:rgba(84,84,88,.55);--fill:rgba(118,118,128,.24);--blue:#0A84FF;--green:#30D158;--red:#FF453A;
+  --glass:rgba(24,24,26,.72);--segon:#636366;--shadow:none;
+}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-button{font-family:inherit;cursor:pointer}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 14px) 20px 10px;max-width:640px;margin:0 auto}
-h1{font-size:32px;font-weight:700;margin:0;letter-spacing:-.5px}
-main{padding:4px 16px calc(120px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
-.stat{background:var(--card);border-radius:14px;padding:14px 16px}
-.stat.wide{grid-column:1 / -1}
-.stat .k{font-size:13px;color:var(--sub);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
-.stat .v{font-size:26px;font-weight:700;margin-top:4px;letter-spacing:-.3px}
-.stat .s{font-size:15px;color:var(--green);font-weight:600;margin-top:2px}
-.stat .g{font-size:13px;color:var(--sub);margin-top:2px}
-.sec{font-size:13px;color:var(--sub);text-transform:uppercase;margin:0 16px 6px;font-weight:500;letter-spacing:.2px}
-.card{background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:22px}
-.row{display:flex;align-items:center;gap:12px;padding:12px 16px;position:relative}
-.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
-.row.tap{cursor:pointer}
-.row.tap:active{background:var(--line)}
-.row .l{flex:1;min-width:0}
-.row .t{font-size:16px}
-.row .n{font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.row .r{text-align:right;flex-shrink:0}
-.row .mi{font-size:16px;font-weight:600}
-.row .c{font-size:14px;color:var(--green);font-weight:500;margin-top:1px}
-.empty{text-align:center;color:var(--sub);padding:50px 0;font-size:16px}
-.seg{display:flex;background:rgba(118,118,128,.12);border-radius:9px;padding:2px;margin-bottom:18px}
-.seg button{flex:1;border:0;background:none;padding:7px 4px;border-radius:7px;font-size:14px;font-weight:500;color:var(--text)}
-.seg button.on{background:var(--segon);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-#fab{position:fixed;right:max(20px,calc(50% - 300px));bottom:calc(86px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:34px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:6;display:flex;align-items:center;justify-content:center}
-#fab:active{transform:scale(.94)}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;background:var(--card);border-top:.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs .in{display:flex;width:100%;max-width:640px}
-.tabs button{flex:1;border:0;background:none;padding:8px 0 6px;color:var(--sub);font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px}
-.tabs button.on{color:var(--accent)}
-.tabs svg{width:25px;height:25px}
-.field{display:flex;align-items:center;gap:10px;padding:0 16px;min-height:48px;position:relative}
-.field+.field::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sf);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{min-height:100vh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,textarea{font:inherit;color:var(--text)}
+.num{font-family:var(--rd);font-variant-numeric:tabular-nums}
+
+/* Compact nav bar */
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center;background:transparent;transition:background .2s,box-shadow .2s}
+.nav .t{font-size:17px;font-weight:600;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+.nav.solid{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--sep)}
+.nav.solid .t{opacity:1;transform:none}
+
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 52px) 0 calc(110px + env(safe-area-inset-bottom))}
+.hdr{display:flex;align-items:flex-end;justify-content:space-between;padding:0 20px 14px}
+.hdr .d{font-size:13px;font-weight:600;color:var(--sub);margin-bottom:2px}
+.hdr h1{margin:0;font-size:34px;font-weight:700;letter-spacing:.2px;line-height:1.1}
+.add{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:3px;transition:transform .15s}
+.add:active{transform:scale(.9)}
+.add svg{width:18px;height:18px}
+
+/* Wallet passes */
+.passes{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 26px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.passes::-webkit-scrollbar{display:none}
+.pass{flex:0 0 calc(100% - 28px);scroll-snap-align:center;position:relative;overflow:hidden;border-radius:22px;padding:18px 20px 20px;color:#fff;min-height:208px;display:flex;flex-direction:column;
+  box-shadow:0 1px 1px rgba(0,0,0,.08),0 10px 30px -8px rgba(10,30,60,.45)}
+.pass.week{background:linear-gradient(140deg,#0B2545 0%,#134074 48%,#1B7A8C 100%)}
+.pass.month{background:linear-gradient(140deg,#1E1B4B 0%,#3730A3 52%,#6D5BD0 100%);box-shadow:0 1px 1px rgba(0,0,0,.08),0 10px 30px -8px rgba(40,30,110,.45)}
+.pass.all{background:linear-gradient(140deg,#1C1C1E 0%,#2C3440 55%,#4A5563 100%);box-shadow:0 1px 1px rgba(0,0,0,.08),0 10px 30px -8px rgba(0,0,0,.45)}
+.pass::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.22),transparent 55%);pointer-events:none}
+.pass::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18);pointer-events:none}
+.road{position:absolute;right:-14px;bottom:-22px;width:60%;height:auto;pointer-events:none}
+.road .body{fill:none;stroke:rgba(255,255,255,.07);stroke-width:26;stroke-linecap:round}
+.road .lane{fill:none;stroke:#FFD60A;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:9 11;opacity:.75}
+.road .draw{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 1.6s var(--ease) .15s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.pass-top{display:flex;justify-content:space-between;align-items:baseline;position:relative}
+.pass-name{font-size:15px;font-weight:600}
+.pass-range{font-size:13px;font-weight:500;opacity:.7}
+.pass-amt{position:relative;font-size:46px;font-weight:700;letter-spacing:-.5px;margin-top:14px;line-height:1}
+.pass-cap{position:relative;font-size:13px;opacity:.7;margin-top:6px}
+.pass-stats{position:relative;display:flex;gap:26px;margin-top:auto;padding-top:18px}
+.pass-stats b{display:block;font-size:20px;font-weight:600;line-height:1.1}
+.pass-stats span{font-size:12px;opacity:.7}
+.dots{display:flex;justify-content:center;gap:7px;padding:0 0 22px;margin-top:-10px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--ter);transition:background .25s,transform .25s}
+.dots i.on{background:var(--text);transform:scale(1.1)}
+
+/* Grouped lists */
+.sh{font-size:20px;font-weight:700;padding:0 20px 8px;display:flex;justify-content:space-between;align-items:baseline}
+.sh small{font-size:15px;font-weight:400;color:var(--sub)}
+.gh{font-size:13px;color:var(--sub);padding:0 36px 7px}
+.group{background:var(--card);border-radius:14px;margin:0 16px 26px;overflow:hidden;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px 11px 14px;position:relative;min-height:52px}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:62px;border-top:.5px solid var(--sep)}
+.group.plain .row+.row::before{left:16px}
+button.row:active{background:var(--fill)}
+.tile{width:36px;height:36px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff}
+.tile svg{width:20px;height:20px}
+.tile.mi{background:linear-gradient(160deg,#3D8BFF,#0A5BD8)}
+.tile.odo{background:linear-gradient(160deg,#34C5D9,#11849A)}
+.rm{flex:1;min-width:0}
+.rt{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs{font-size:13px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr{text-align:right;flex-shrink:0}
+.rr .a{font-size:16px;font-weight:600}
+.rr .b{font-size:13px;color:var(--sub);margin-top:2px}
+.chev{width:8px;height:13px;color:var(--ter);flex-shrink:0;margin-left:2px}
+.bar{height:4px;border-radius:2px;background:var(--fill);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#3D8BFF,#6D5BD0);transform-origin:left;animation:grow .7s var(--ease) both}
+@keyframes grow{from{transform:scaleX(0)}}
+
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 20px 20px}
+.empty .ic{width:64px;height:64px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--blue);margin-bottom:14px}
+.empty .ic svg{width:30px;height:30px}
+.empty h3{margin:0;font-size:20px;font-weight:600}
+.empty .btn{margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;font-weight:600}
+.btn:active{opacity:.75}
+
+/* Segmented */
+.seg{position:relative;display:flex;background:var(--fill);border-radius:9px;padding:2px;margin:0 16px 20px}
+.seg .knob{position:absolute;top:2px;bottom:2px;left:2px;border-radius:7px;background:var(--segon);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transition:transform .3s var(--ease)}
+.seg button{position:relative;flex:1;height:28px;font-size:13px;font-weight:600;z-index:1}
+
+/* Fields */
+.field{display:flex;align-items:center;gap:10px;padding:0 16px;min-height:46px;position:relative}
+.field+.field::before{content:"";position:absolute;top:0;right:0;left:16px;border-top:.5px solid var(--sep)}
 .field label{flex:1;font-size:16px;white-space:nowrap}
-.field input{border:0;background:none;text-align:right;font-size:16px;color:var(--text);width:58%;font-family:inherit;outline:none;padding:12px 0;min-width:0}
-.field input[type=datetime-local]{-webkit-appearance:none;appearance:none;text-align:right;min-height:24px}
+.field input{border:0;background:none;outline:none;text-align:right;font-size:16px;width:55%;min-width:0;padding:12px 0;color:var(--sub)}
+.field input:focus{color:var(--text)}
+.field input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:24px;color:var(--blue)}
 .field input::-webkit-date-and-time-value{text-align:right}
-.field .unit{color:var(--sub);font-size:16px}
-.field textarea{width:100%;border:0;background:none;font-size:16px;color:var(--text);font-family:inherit;outline:none;resize:none;padding:13px 0;min-height:90px}
-.btnrow{width:100%;border:0;background:var(--card);border-radius:14px;padding:14px;font-size:17px;color:var(--accent);margin-bottom:22px}
-.btnrow.danger{color:var(--danger)}
-.btnrow:active{opacity:.6}
-.preview{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:14px 8px}
-.preview .k{font-size:12px;color:var(--sub);text-transform:uppercase;font-weight:600}
-.preview .v{font-size:20px;font-weight:700;margin-top:3px}
-.preview .v.money{color:var(--green)}
-.err{color:var(--danger);font-size:14px;margin:-12px 16px 16px}
-.sheet-wrap{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
-.sheet-wrap.open{opacity:1;pointer-events:auto}
-.sheet{background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow-y:auto;border-radius:14px 14px 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);-webkit-overflow-scrolling:touch}
-.sheet-wrap.open .sheet{transform:none}
-.sheet-head{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:14px 0 12px}
-.sheet-head h2{font-size:17px;font-weight:600;margin:0}
-.sheet-head button{border:0;background:none;color:var(--accent);font-size:17px;padding:4px 0;min-width:60px;text-align:left}
-.sheet-head button.save{font-weight:600;text-align:right}
+.field .u{color:var(--sub);font-size:16px;margin-left:-6px}
+.field textarea{width:100%;border:0;background:none;outline:none;resize:none;font-size:16px;padding:13px 0;min-height:84px;line-height:1.35}
+.btn-row{display:block;width:calc(100% - 32px);margin:0 16px 26px;height:50px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-size:17px;color:var(--blue)}
+.btn-row.danger{color:var(--red)}
+.btn-row:active{opacity:.6}
+
+/* Tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 var(--sep);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .in{display:flex;max-width:560px;margin:0 auto}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;font-size:10px;font-weight:500;color:#8E8E93}
+.tabbar button.on{color:var(--blue)}
+.tabbar svg{width:26px;height:26px}
+
+/* Sheet */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;margin:0 auto;max-width:560px;height:calc(100% - env(safe-area-inset-top) - 14px);background:var(--bg);border-radius:12px 12px 0 0;transform:translateY(105%);transition:transform .45s var(--ease);display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+.sheet.open{transform:none}
+.sheet.drag{transition:none}
+.grab{padding:6px 0 0;display:flex;justify-content:center;touch-action:none}
+.grab i{width:36px;height:5px;border-radius:3px;background:var(--ter)}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:6px 16px 8px;touch-action:none}
+.shead h2{font-size:17px;font-weight:600;margin:0}
+.shead button{font-size:17px;color:var(--blue);min-width:64px;text-align:left;padding:6px 0}
+.shead button.save{font-weight:600;text-align:right}
+.sbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0 calc(30px + env(safe-area-inset-bottom))}
+.hero{display:flex;flex-direction:column;align-items:center;padding:14px 16px 22px}
+.big{display:flex;align-items:baseline;justify-content:center;gap:6px;height:76px}
+.big input{border:0;background:none;outline:none;text-align:center;font-family:var(--rd);font-variant-numeric:tabular-nums;font-size:64px;font-weight:700;letter-spacing:-1px;width:1.2ch;max-width:80vw;padding:0;caret-color:var(--blue)}
+.big input::placeholder{color:var(--ter)}
+.big .v{font-family:var(--rd);font-variant-numeric:tabular-nums;font-size:64px;font-weight:700;letter-spacing:-1px}
+.big .u{font-family:var(--rd);font-size:24px;font-weight:600;color:var(--sub)}
+.chips{display:flex;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:baseline;gap:4px;height:30px;padding:0 13px;align-items:center;border-radius:15px;background:var(--card);box-shadow:var(--shadow);font-size:14px;color:var(--sub)}
+.chip b{font-family:var(--rd);font-variant-numeric:tabular-nums;color:var(--text);font-weight:600}
+.chip.money{background:rgba(52,199,89,.14);box-shadow:none}
+.chip.money b{color:var(--green)}
+.err{color:var(--red);font-size:13px;padding:0 32px;margin:-16px 0 16px;text-align:center}
 .hide{display:none!important}
+.fade{animation:fade .35s var(--ease)}
+@keyframes fade{from{opacity:0}}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.road .draw{stroke-dashoffset:0}}
+@media (min-width:600px){.pass{flex-basis:calc(100% - 40px)}}
 </style>
 </head>
 <body>
-<header class="top"><h1 id="title">Mileage Log</h1></header>
-<main id="view"></main>
-<button id="fab" aria-label="Add trip">+</button>
-<nav class="tabs"><div class="in">
-  <button data-tab="log" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Trips</button>
-  <button data-tab="totals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Totals</button>
-  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
+<div class="nav" id="nav"><span class="t" id="navTitle">Mileage</span></div>
+
+<div class="wrap">
+  <header class="hdr">
+    <div><div class="d" id="hdrDate"></div><h1 id="title">Mileage</h1></div>
+    <button class="add" id="addBtn" aria-label="Add trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="tabbar"><div class="in">
+  <button data-tab="log" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11A2.5 2.5 0 0 1 5.5 4Zm1 4a1 1 0 1 0 0 2h11a1 1 0 1 0 0-2h-11Zm0 4a1 1 0 1 0 0 2h7a1 1 0 1 0 0-2h-7Z"/></svg>Trips</button>
+  <button data-tab="totals"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="11" width="4" height="9" rx="1.5"/><rect x="10" y="4" width="4" height="16" rx="1.5"/><rect x="16.5" y="8" width="4" height="12" rx="1.5"/></svg>Totals</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M10.3 2.6a1 1 0 0 1 1-.6h1.4a1 1 0 0 1 1 .6l.6 1.6c.5.2 1 .4 1.4.7l1.6-.6a1 1 0 0 1 1.1.2l1 1a1 1 0 0 1 .2 1.1l-.6 1.6c.3.4.5.9.7 1.4l1.6.6a1 1 0 0 1 .6 1v1.4a1 1 0 0 1-.6 1l-1.6.6c-.2.5-.4 1-.7 1.4l.6 1.6a1 1 0 0 1-.2 1.1l-1 1a1 1 0 0 1-1.1.2l-1.6-.6c-.4.3-.9.5-1.4.7l-.6 1.6a1 1 0 0 1-1 .6h-1.4a1 1 0 0 1-1-.6l-.6-1.6c-.5-.2-1-.4-1.4-.7l-1.6.6a1 1 0 0 1-1.1-.2l-1-1a1 1 0 0 1-.2-1.1l.6-1.6c-.3-.4-.5-.9-.7-1.4l-1.6-.6a1 1 0 0 1-.6-1v-1.4a1 1 0 0 1 .6-1l1.6-.6c.2-.5.4-1 .7-1.4l-.6-1.6a1 1 0 0 1 .2-1.1l1-1a1 1 0 0 1 1.1-.2l1.6.6c.4-.3.9-.5 1.4-.7l.6-1.6ZM12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/></svg>Settings</button>
 </div></nav>
 
-<div class="sheet-wrap" id="sheetWrap">
-  <div class="sheet" id="sheet">
-    <div class="sheet-head">
-      <button id="cancelBtn">Cancel</button>
-      <h2 id="sheetTitle">New Trip</h2>
-      <button id="saveBtn" class="save">Save</button>
-    </div>
-    <div class="seg" id="modeSeg">
-      <button data-mode="miles">Miles</button>
-      <button data-mode="odo">Odometer</button>
-    </div>
-    <div class="card">
-      <div class="field" id="fMiles"><label for="inMiles">Miles</label><input id="inMiles" type="number" inputmode="decimal" step="any" min="0"></div>
-      <div class="field" id="fStart"><label for="inStart">Start</label><input id="inStart" type="number" inputmode="decimal" step="any" min="0"></div>
-      <div class="field" id="fEnd"><label for="inEnd">End</label><input id="inEnd" type="number" inputmode="decimal" step="any" min="0"></div>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" aria-modal="true" role="dialog">
+  <div class="grab" id="grab"><i></i></div>
+  <div class="shead" id="shead">
+    <button id="cancelBtn">Cancel</button>
+    <h2 id="sheetTitle">New Trip</h2>
+    <button id="saveBtn" class="save">Save</button>
+  </div>
+  <div class="sbody" id="sbody">
+    <div class="seg" id="modeSeg"><span class="knob"></span><button data-v="miles">Miles</button><button data-v="odo">Odometer</button></div>
+    <div class="hero">
+      <div class="big" id="bigMiles"><input id="inMiles" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Miles"><span class="u">mi</span></div>
+      <div class="big hide" id="bigOdo"><span class="v" id="calcMi">0.0</span><span class="u">mi</span></div>
+      <div class="chips"><span class="chip"><b id="pvGal">0.00</b>gal</span><span class="chip money"><b id="pvCost">$0.00</b></span></div>
     </div>
     <div class="err hide" id="err"></div>
-    <div class="card">
+    <div class="group hide" id="odoGroup">
+      <div class="field"><label for="inStart">Start</label><input id="inStart" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="inEnd">End</label><input id="inEnd" type="text" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <div class="group">
       <div class="field"><label for="inDT">Date &amp; Time</label><input id="inDT" type="datetime-local"></div>
-      <div class="field"><label for="inMpg">MPG</label><input id="inMpg" type="number" inputmode="decimal" step="any" min="0"></div>
-      <div class="field"><label for="inPrice">Price / Gal</label><input id="inPrice" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div class="field"><label for="inMpg">MPG</label><input id="inMpg" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="inPrice">Gas Price</label><input id="inPrice" type="text" inputmode="decimal" autocomplete="off"><span class="u">/gal</span></div>
     </div>
-    <div class="sec">Notes</div>
-    <div class="card">
-      <div class="field"><textarea id="inNotes" aria-label="Notes"></textarea></div>
-    </div>
-    <div class="card preview">
-      <div><div class="k">Miles</div><div class="v" id="pvMi">0.0</div></div>
-      <div><div class="k">Gallons</div><div class="v" id="pvGal">0.00</div></div>
-      <div><div class="k">Cost</div><div class="v money" id="pvCost">$0.00</div></div>
-    </div>
-    <button class="btnrow danger hide" id="delBtn">Delete Trip</button>
+    <div class="gh">Notes</div>
+    <div class="group"><div class="field"><textarea id="inNotes" aria-label="Notes"></textarea></div></div>
+    <button class="btn-row danger hide" id="delBtn">Delete Trip</button>
   </div>
-</div>
+</section>
 
 <script>
 (function(){
-  var KEY_T = 'mileageLog.trips', KEY_S = 'mileageLog.settings';
-  var DEF = { mpg: 26, price: 5.5, lastMode: 'miles' };
+  var KEY_T='mileageLog.trips', KEY_S='mileageLog.settings';
+  var DEF={mpg:26,price:5.5,lastMode:'miles'};
+  function load(k,f){try{var v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(e){return f;}}
+  function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  var trips=load(KEY_T,[]);
+  var settings=Object.assign({},DEF,load(KEY_S,{}));
+  var tab='log', period='week', editingId=null, mode='miles', passIdx=0;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $=function(id){return document.getElementById(id);};
+  var view=$('view');
 
-  function load(k, f){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch(e){ return f; } }
-  function store(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  /* ---------- helpers ---------- */
+  function pad(n){return String(n).padStart(2,'0');}
+  function toLocalInput(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());}
+  function parseDT(s){var p=String(s).split('T'),a=p[0].split('-').map(Number),b=(p[1]||'0:0').split(':').map(Number);return new Date(a[0],a[1]-1,a[2],b[0]||0,b[1]||0);}
+  function num(v){var n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:NaN;}
+  function milesOf(t){return t.mode==='odo'?(t.odoEnd-t.odoStart):t.miles;}
+  function calc(t){var mi=milesOf(t)||0;var gal=t.mpg>0?mi/t.mpg:0;return{mi:mi,gal:gal,cost:gal*(t.price||0)};}
+  var F={
+    money:function(n){return '$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});},
+    mi:function(n){return n.toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});},
+    gal:function(n){return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});},
+    int:function(n){return Math.round(n).toLocaleString();}
+  };
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function sum(list){return list.reduce(function(a,t){var c=calc(t);a.mi+=c.mi;a.gal+=c.gal;a.cost+=c.cost;a.n++;return a;},{mi:0,gal:0,cost:0,n:0});}
+  function weekStart(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return x;}
+  function periodKey(d,p){if(p==='week'){var w=weekStart(d);return w.getFullYear()+'-'+pad(w.getMonth()+1)+'-'+pad(w.getDate());}return d.getFullYear()+'-'+pad(d.getMonth()+1);}
+  function weekRange(key){var a=key.split('-').map(Number),s=new Date(a[0],a[1]-1,a[2]),e=new Date(a[0],a[1]-1,a[2]+6),o={month:'short',day:'numeric'};return s.toLocaleDateString(undefined,o)+' to '+e.toLocaleDateString(undefined,o);}
+  function periodLabel(key,p){var a=key.split('-').map(Number);if(p==='week'){var y=new Date(a[0],a[1]-1,a[2]+6).getFullYear();return weekRange(key)+(y!==new Date().getFullYear()?', '+y:'');}return new Date(a[0],a[1]-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});}
+  function dayLabel(key){var a=key.split('-').map(Number),d=new Date(a[0],a[1]-1,a[2]);var t=new Date();t.setHours(0,0,0,0);var diff=Math.round((t-d)/864e5);if(diff===0)return'Today';if(diff===1)return'Yesterday';var o={weekday:'long',month:'short',day:'numeric'};if(d.getFullYear()!==t.getFullYear())o.year='numeric';return d.toLocaleDateString(undefined,o);}
+  function timeLabel(s){return parseDT(s).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
+  function sorted(){return trips.slice().sort(function(a,b){return a.dt<b.dt?1:a.dt>b.dt?-1:0;});}
+  function saveTrips(){store(KEY_T,trips);}
+  function saveSettings(){store(KEY_S,settings);}
 
-  var trips = load(KEY_T, []);
-  var settings = Object.assign({}, DEF, load(KEY_S, {}));
-  var tab = 'log', period = 'week', editingId = null, mode = settings.lastMode || 'miles';
-
-  var $ = function(id){ return document.getElementById(id); };
-  var view = $('view');
-
-  function pad(n){ return String(n).padStart(2, '0'); }
-  function toLocalInput(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); }
-  function parseDT(s){
-    var p = String(s).split('T'), a = p[0].split('-').map(Number), b = (p[1] || '0:0').split(':').map(Number);
-    return new Date(a[0], a[1]-1, a[2], b[0] || 0, b[1] || 0);
+  /* ---------- animated numbers ---------- */
+  function tween(el,to,fmt,dur){
+    var from=typeof el._v==='number'?el._v:0;el._v=to;
+    if(reduce||from===to){el.textContent=F[fmt](to);return;}
+    dur=dur||900;var t0=null;cancelAnimationFrame(el._raf);
+    function step(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/dur);var e=1-Math.pow(1-p,4);el.textContent=F[fmt](from+(to-from)*e);if(p<1)el._raf=requestAnimationFrame(step);}
+    el._raf=requestAnimationFrame(step);
   }
-  function num(v){ var n = parseFloat(v); return isFinite(n) ? n : NaN; }
-  function milesOf(t){ return t.mode === 'odo' ? (t.odoEnd - t.odoStart) : t.miles; }
-  function calc(t){ var mi = milesOf(t) || 0; var gal = t.mpg > 0 ? mi / t.mpg : 0; return { mi: mi, gal: gal, cost: gal * (t.price || 0) }; }
-  function fmtMi(n){ return n.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
-  function fmtGal(n){ return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function fmtMoney(n){ return '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
-  function sum(list){ return list.reduce(function(a, t){ var c = calc(t); a.mi += c.mi; a.gal += c.gal; a.cost += c.cost; a.n++; return a; }, { mi:0, gal:0, cost:0, n:0 }); }
-  function weekStart(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - x.getDay()); return x; }
-  function periodKey(d, p){
-    if (p === 'week'){ var w = weekStart(d); return w.getFullYear()+'-'+pad(w.getMonth()+1)+'-'+pad(w.getDate()); }
-    return d.getFullYear()+'-'+pad(d.getMonth()+1);
-  }
-  function periodLabel(key, p){
-    var a = key.split('-').map(Number);
-    if (p === 'week'){
-      var s = new Date(a[0], a[1]-1, a[2]), e = new Date(a[0], a[1]-1, a[2]+6), o = { month:'short', day:'numeric' };
-      return s.toLocaleDateString(undefined, o) + ' - ' + e.toLocaleDateString(undefined, o) + ', ' + e.getFullYear();
-    }
-    return new Date(a[0], a[1]-1, 1).toLocaleDateString(undefined, { month:'long', year:'numeric' });
-  }
-  function dayLabel(key){
-    var a = key.split('-').map(Number), d = new Date(a[0], a[1]-1, a[2]);
-    var today = new Date(); today.setHours(0,0,0,0);
-    var diff = Math.round((today - d) / 86400000);
-    if (diff === 0) return 'Today';
-    if (diff === 1) return 'Yesterday';
-    var o = { weekday:'short', month:'short', day:'numeric' };
-    if (d.getFullYear() !== today.getFullYear()) o.year = 'numeric';
-    return d.toLocaleDateString(undefined, o);
-  }
-  function timeLabel(s){ return parseDT(s).toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' }); }
-  function sorted(){ return trips.slice().sort(function(a, b){ return a.dt < b.dt ? 1 : a.dt > b.dt ? -1 : 0; }); }
-  function saveTrips(){ store(KEY_T, trips); }
-  function saveSettings(){ store(KEY_S, settings); }
+  function runTweens(root){(root||document).querySelectorAll('[data-n]').forEach(function(el){tween(el,parseFloat(el.dataset.n),el.dataset.f);});}
 
-  /* ---------- Views ---------- */
-  function statBlock(label, s, wide){
-    return '<div class="stat'+(wide ? ' wide' : '')+'"><div class="k">'+label+'</div><div class="v">'+fmtMi(s.mi)+' mi</div><div class="s">'+fmtMoney(s.cost)+'</div><div class="g">'+fmtGal(s.gal)+' gal &middot; '+s.n+' trip'+(s.n === 1 ? '' : 's')+'</div></div>';
+  /* ---------- icons ---------- */
+  var IC={
+    road:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3 5 21M16 3l3 18M12 4v2.5M12 10.5v3M12 17.5V20"/></svg>',
+    gauge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.3" fill="currentColor"/></svg>',
+    car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3.5 16h17v2.5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V18H7v.5a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1z"/><path d="M5 11h14"/><circle cx="7.8" cy="13.6" r=".6" fill="currentColor"/><circle cx="16.2" cy="13.6" r=".6" fill="currentColor"/></svg>',
+    chev:'<svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 5 5-5 5"/></svg>'
+  };
+  var ROAD='<svg class="road" viewBox="0 0 300 130" aria-hidden="true"><path class="body" d="M-10 140 C 70 120, 110 70, 175 72 S 270 40, 320 -10"/><path class="lane draw" d="M-10 140 C 70 120, 110 70, 175 72 S 270 40, 320 -10"/></svg>';
+
+  /* ---------- views ---------- */
+  function pass(cls,name,range,s,cap){
+    return '<article class="pass '+cls+'">'+ROAD+
+      '<div class="pass-top"><span class="pass-name">'+name+'</span><span class="pass-range">'+esc(range)+'</span></div>'+
+      '<div class="pass-amt num" data-n="'+s.cost+'" data-f="money">$0.00</div>'+
+      '<div class="pass-cap">'+cap+'</div>'+
+      '<div class="pass-stats"><div><b class="num" data-n="'+s.mi+'" data-f="mi">0.0</b><span>Miles</span></div><div><b class="num" data-n="'+s.gal+'" data-f="gal">0.00</b><span>Gallons</span></div><div><b class="num" data-n="'+s.n+'" data-f="int">0</b><span>'+(s.n===1?'Trip':'Trips')+'</span></div></div>'+
+    '</article>';
   }
 
   function renderLog(){
-    var now = new Date(), wk = periodKey(now, 'week'), mo = periodKey(now, 'month');
-    var w = sum(trips.filter(function(t){ return periodKey(parseDT(t.dt), 'week') === wk; }));
-    var m = sum(trips.filter(function(t){ return periodKey(parseDT(t.dt), 'month') === mo; }));
-    var h = '<div class="stats">' + statBlock('This Week', w) + statBlock('This Month', m) + '</div>';
-    if (!trips.length){ view.innerHTML = h + '<div class="empty">No trips yet</div>'; return; }
-    var groups = [], map = {};
-    sorted().forEach(function(t){ var k = t.dt.slice(0, 10); if (!map[k]){ map[k] = []; groups.push(k); } map[k].push(t); });
-    groups.forEach(function(k){
-      h += '<div class="sec">' + esc(dayLabel(k)) + '</div><div class="card">';
-      map[k].forEach(function(t){
-        var c = calc(t);
-        var sub = t.notes ? esc(t.notes) : (t.mode === 'odo' ? 'Odometer ' + t.odoStart.toLocaleString() + ' to ' + t.odoEnd.toLocaleString() : fmtGal(c.gal) + ' gal');
-        h += '<div class="row tap" data-id="'+t.id+'"><div class="l"><div class="t">'+esc(timeLabel(t.dt))+'</div><div class="n">'+sub+'</div></div><div class="r"><div class="mi">'+fmtMi(c.mi)+' mi</div><div class="c">'+fmtMoney(c.cost)+'</div></div></div>';
+    var now=new Date(),wk=periodKey(now,'week'),mo=periodKey(now,'month');
+    var w=sum(trips.filter(function(t){return periodKey(parseDT(t.dt),'week')===wk;}));
+    var m=sum(trips.filter(function(t){return periodKey(parseDT(t.dt),'month')===mo;}));
+    var a=sum(trips);
+    var h='<div class="passes" id="passes">'+
+      pass('week','This Week',weekRange(wk),w,'Gas spent')+
+      pass('month','This Month',now.toLocaleDateString(undefined,{month:'long'}),m,'Gas spent')+
+      pass('all','All Time',a.n?('Since '+parseDT(sorted()[trips.length-1].dt).toLocaleDateString(undefined,{month:'short',year:'numeric'})):'',a,'Gas spent')+
+      '</div><div class="dots" id="dots"><i></i><i></i><i></i></div>';
+    if(!trips.length){
+      h+='<div class="empty"><div class="ic">'+IC.car+'</div><h3>No trips yet</h3><button class="btn" id="emptyAdd">Log a Trip</button></div>';
+    }else{
+      var groups=[],map={};
+      sorted().forEach(function(t){var k=t.dt.slice(0,10);if(!map[k]){map[k]=[];groups.push(k);}map[k].push(t);});
+      groups.forEach(function(k){
+        var ds=sum(map[k]);
+        h+='<div class="sh"><span>'+esc(dayLabel(k))+'</span><small class="num">'+F.money(ds.cost)+'</small></div><div class="group">';
+        map[k].forEach(function(t){
+          var c=calc(t),odo=t.mode==='odo';
+          var title=t.notes?esc(t.notes):(odo?'Odometer trip':'Trip');
+          var sub=esc(timeLabel(t.dt))+(odo?', '+Number(t.odoStart).toLocaleString()+' to '+Number(t.odoEnd).toLocaleString():'');
+          h+='<button class="row" data-id="'+t.id+'"><span class="tile '+(odo?'odo':'mi')+'">'+(odo?IC.gauge:IC.road)+'</span>'+
+             '<span class="rm"><div class="rt">'+title+'</div><div class="rs">'+sub+'</div></span>'+
+             '<span class="rr"><div class="a num">'+F.money(c.cost)+'</div><div class="b num">'+F.mi(c.mi)+' mi</div></span>'+IC.chev+'</button>';
+        });
+        h+='</div>';
       });
-      h += '</div>';
-    });
-    view.innerHTML = h;
+    }
+    view.innerHTML=h;
+    var ps=$('passes'),dots=$('dots').children;
+    function setDot(i){passIdx=i;for(var j=0;j<dots.length;j++)dots[j].classList.toggle('on',j===i);}
+    if(passIdx){var card=ps.children[passIdx];ps.scrollLeft=card.offsetLeft-20;}
+    setDot(passIdx);
+    ps.addEventListener('scroll',function(){var i=Math.round(ps.scrollLeft/(ps.children[0].offsetWidth+12));if(i!==passIdx)setDot(Math.max(0,Math.min(2,i)));},{passive:true});
+    for(var d=0;d<dots.length;d++)(function(i){dots[i].addEventListener('click',function(){ps.scrollTo({left:ps.children[i].offsetLeft-20,behavior:'smooth'});});})(d);
+    if($('emptyAdd'))$('emptyAdd').addEventListener('click',function(){openSheet(null);});
+    runTweens(view);
+  }
+
+  function segHTML(id,opts,val){
+    return '<div class="seg" id="'+id+'"><span class="knob"></span>'+opts.map(function(o){return '<button data-v="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div>';
+  }
+  function setSeg(el,val){
+    var btns=el.querySelectorAll('button'),idx=0;
+    btns.forEach(function(b,i){if(b.dataset.v===val)idx=i;b.setAttribute('aria-pressed',b.dataset.v===val);});
+    var k=el.querySelector('.knob');k.style.width='calc('+(100/btns.length)+'% - '+(4/btns.length)+'px)';k.style.transform='translateX('+(idx*100)+'%)';
   }
 
   function renderTotals(){
-    var h = '<div class="seg" id="perSeg"><button data-p="week"'+(period === 'week' ? ' class="on"' : '')+'>Weekly</button><button data-p="month"'+(period === 'month' ? ' class="on"' : '')+'>Monthly</button></div>';
-    h += '<div class="stats">' + statBlock('All Time', sum(trips), true) + '</div>';
-    if (!trips.length){ view.innerHTML = h + '<div class="empty">No trips yet</div>'; return; }
-    var keys = [], map = {};
-    sorted().forEach(function(t){ var k = periodKey(parseDT(t.dt), period); if (!map[k]){ map[k] = []; keys.push(k); } map[k].push(t); });
-    h += '<div class="sec">' + (period === 'week' ? 'By Week' : 'By Month') + '</div><div class="card">';
-    keys.forEach(function(k){
-      var s = sum(map[k]);
-      h += '<div class="row"><div class="l"><div class="t">'+esc(periodLabel(k, period))+'</div><div class="n">'+s.n+' trip'+(s.n === 1 ? '' : 's')+' &middot; '+fmtGal(s.gal)+' gal</div></div><div class="r"><div class="mi">'+fmtMi(s.mi)+' mi</div><div class="c">'+fmtMoney(s.cost)+'</div></div></div>';
+    var a=sum(trips);
+    var h=segHTML('perSeg',[['week','Weekly'],['month','Monthly']]);
+    h+='<div class="passes" style="padding-bottom:30px">'+pass('all','All Time',a.n?('Since '+parseDT(sorted()[trips.length-1].dt).toLocaleDateString(undefined,{month:'short',year:'numeric'})):'',a,'Gas spent')+'</div>';
+    if(!trips.length){h+='<div class="empty"><div class="ic">'+IC.car+'</div><h3>No trips yet</h3></div>';view.innerHTML=h;setSeg($('perSeg'),period);runTweens(view);return;}
+    var keys=[],map={};
+    sorted().forEach(function(t){var k=periodKey(parseDT(t.dt),period);if(!map[k]){map[k]=[];keys.push(k);}map[k].push(t);});
+    var sums=keys.map(function(k){return sum(map[k]);});
+    var max=Math.max.apply(null,sums.map(function(s){return s.cost;}))||1;
+    h+='<div class="sh"><span>'+(period==='week'?'By Week':'By Month')+'</span></div><div class="group plain">';
+    keys.forEach(function(k,i){
+      var s=sums[i];
+      h+='<div class="row" style="display:block;padding:13px 16px"><div style="display:flex;align-items:center;gap:12px"><span class="rm"><div class="rt">'+esc(periodLabel(k,period))+'</div><div class="rs">'+s.n+' '+(s.n===1?'trip':'trips')+', '+F.gal(s.gal)+' gal</div></span>'+
+         '<span class="rr"><div class="a num">'+F.money(s.cost)+'</div><div class="b num">'+F.mi(s.mi)+' mi</div></span></div>'+
+         '<div class="bar"><i style="width:'+Math.max(2,s.cost/max*100).toFixed(1)+'%;animation-delay:'+(i*40)+'ms"></i></div></div>';
     });
-    view.innerHTML = h + '</div>';
+    h+='</div>';
+    view.innerHTML=h;
+    view.querySelector('.pass').style.flexBasis='100%';
+    setSeg($('perSeg'),period);
+    runTweens(view);
   }
 
   function renderSettings(){
-    var h = '<div class="sec">Defaults</div><div class="card">';
-    h += '<div class="field"><label for="setMpg">MPG</label><input id="setMpg" type="number" inputmode="decimal" step="any" min="0" value="'+settings.mpg+'"></div>';
-    h += '<div class="field"><label for="setPrice">Price / Gal</label><input id="setPrice" type="number" inputmode="decimal" step="any" min="0" value="'+settings.price+'"></div>';
-    h += '</div>';
-    h += '<div class="sec">Data</div><button class="btnrow" id="exportBtn">Export CSV ('+trips.length+' trip'+(trips.length === 1 ? '' : 's')+')</button>';
-    view.innerHTML = h;
-    function bind(id, key){
-      $(id).addEventListener('input', function(e){ var n = num(e.target.value); if (n > 0){ settings[key] = n; saveSettings(); } });
-      $(id).addEventListener('blur', function(e){ e.target.value = settings[key]; });
+    var h='<div class="gh">Defaults for new trips</div><div class="group">'+
+      '<div class="field"><label for="setMpg">MPG</label><input id="setMpg" type="text" inputmode="decimal" autocomplete="off" value="'+settings.mpg+'"></div>'+
+      '<div class="field"><label for="setPrice">Gas Price</label><input id="setPrice" type="text" inputmode="decimal" autocomplete="off" value="'+Number(settings.price).toFixed(2)+'"><span class="u">/gal</span></div>'+
+      '</div>'+
+      '<div class="gh">Data</div><div class="group plain">'+
+      '<button class="row" id="exportBtn"><span class="rm"><div class="rt" style="color:var(--blue)">Export CSV</div></span><span class="rr"><div class="b" style="margin:0">'+trips.length+' '+(trips.length===1?'trip':'trips')+'</div></span></button>'+
+      '</div>';
+    view.innerHTML=h;
+    function bind(id,key,fix){
+      $(id).addEventListener('input',function(e){var n=num(e.target.value);if(n>0){settings[key]=n;saveSettings();}});
+      $(id).addEventListener('blur',function(e){e.target.value=fix?Number(settings[key]).toFixed(2):settings[key];});
     }
-    bind('setMpg', 'mpg'); bind('setPrice', 'price');
-    $('exportBtn').addEventListener('click', exportCSV);
+    bind('setMpg','mpg');bind('setPrice','price',true);
+    $('exportBtn').addEventListener('click',exportCSV);
   }
 
+  var TITLES={log:'Mileage',totals:'Totals',settings:'Settings'};
   function render(){
-    $('title').textContent = tab === 'log' ? 'Mileage Log' : tab === 'totals' ? 'Totals' : 'Settings';
-    $('fab').classList.toggle('hide', tab === 'settings');
-    document.querySelectorAll('.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === tab); });
-    if (tab === 'log') renderLog(); else if (tab === 'totals') renderTotals(); else renderSettings();
+    $('title').textContent=TITLES[tab];$('navTitle').textContent=TITLES[tab];
+    $('addBtn').classList.toggle('hide',tab==='settings');
+    document.querySelectorAll('.tabbar button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab);});
+    view.classList.remove('fade');void view.offsetWidth;view.classList.add('fade');
+    if(tab==='log')renderLog();else if(tab==='totals')renderTotals();else renderSettings();
   }
 
-  /* ---------- Sheet ---------- */
+  /* ---------- sheet ---------- */
+  var sheet=$('sheet'),scrim=$('scrim');
+  function sizeBig(){var i=$('inMiles');var len=(i.value||i.placeholder).length;i.style.width=(Math.max(1,len)*0.62+0.3)+'em';}
   function setMode(m){
-    mode = m;
-    document.querySelectorAll('#modeSeg button').forEach(function(b){ b.classList.toggle('on', b.dataset.mode === m); });
-    $('fMiles').classList.toggle('hide', m !== 'miles');
-    $('fStart').classList.toggle('hide', m !== 'odo');
-    $('fEnd').classList.toggle('hide', m !== 'odo');
-    hideErr(); updatePreview();
+    mode=m;setSeg($('modeSeg'),m);
+    $('bigMiles').classList.toggle('hide',m!=='miles');
+    $('bigOdo').classList.toggle('hide',m!=='odo');
+    $('odoGroup').classList.toggle('hide',m!=='odo');
+    hideErr();updatePreview();
   }
-  function lastOdoEnd(){
-    var o = sorted().filter(function(t){ return t.mode === 'odo'; });
-    return o.length ? o[0].odoEnd : '';
-  }
-  function draft(){
-    return {
-      mode: mode,
-      miles: num($('inMiles').value),
-      odoStart: num($('inStart').value),
-      odoEnd: num($('inEnd').value),
-      mpg: num($('inMpg').value),
-      price: num($('inPrice').value)
-    };
-  }
+  function lastOdoEnd(){var o=sorted().filter(function(t){return t.mode==='odo';});return o.length?String(o[0].odoEnd):'';}
+  function draft(){return{mode:mode,miles:num($('inMiles').value),odoStart:num($('inStart').value),odoEnd:num($('inEnd').value),mpg:num($('inMpg').value),price:num($('inPrice').value)};}
   function updatePreview(){
-    var d = draft(), mi = milesOf(d);
-    if (!isFinite(mi) || mi < 0) mi = 0;
-    var gal = d.mpg > 0 ? mi / d.mpg : 0, cost = d.price > 0 ? gal * d.price : 0;
-    $('pvMi').textContent = fmtMi(mi);
-    $('pvGal').textContent = fmtGal(gal);
-    $('pvCost').textContent = fmtMoney(cost);
+    var d=draft(),mi=milesOf(d);if(!isFinite(mi)||mi<0)mi=0;
+    var gal=d.mpg>0?mi/d.mpg:0,cost=d.price>0?gal*d.price:0;
+    tween($('calcMi'),mi,'mi',350);tween($('pvGal'),gal,'gal',350);tween($('pvCost'),cost,'money',350);
+    sizeBig();
   }
-  function showErr(m){ var e = $('err'); e.textContent = m; e.classList.remove('hide'); }
-  function hideErr(){ $('err').classList.add('hide'); }
+  function showErr(m){var e=$('err');e.textContent=m;e.classList.remove('hide');}
+  function hideErr(){$('err').classList.add('hide');}
 
   function openSheet(id){
-    editingId = id || null;
-    var t = id ? trips.find(function(x){ return x.id === id; }) : null;
-    $('sheetTitle').textContent = t ? 'Edit Trip' : 'New Trip';
-    $('delBtn').classList.toggle('hide', !t);
-    if (t){
-      $('inMiles').value = t.mode === 'miles' ? t.miles : '';
-      $('inStart').value = t.mode === 'odo' ? t.odoStart : '';
-      $('inEnd').value = t.mode === 'odo' ? t.odoEnd : '';
-      $('inDT').value = t.dt;
-      $('inMpg').value = t.mpg;
-      $('inPrice').value = t.price;
-      $('inNotes').value = t.notes || '';
+    editingId=id||null;
+    var t=id?trips.find(function(x){return x.id===id;}):null;
+    $('sheetTitle').textContent=t?'Edit Trip':'New Trip';
+    $('delBtn').classList.toggle('hide',!t);
+    if(t){
+      $('inMiles').value=t.mode==='miles'?t.miles:'';
+      $('inStart').value=t.mode==='odo'?t.odoStart:'';
+      $('inEnd').value=t.mode==='odo'?t.odoEnd:'';
+      $('inDT').value=t.dt;$('inMpg').value=t.mpg;$('inPrice').value=Number(t.price).toFixed(2);
+      $('inNotes').value=t.notes||'';
       setMode(t.mode);
-    } else {
-      $('inMiles').value = '';
-      $('inStart').value = lastOdoEnd();
-      $('inEnd').value = '';
-      $('inDT').value = toLocalInput(new Date());
-      $('inMpg').value = settings.mpg;
-      $('inPrice').value = settings.price;
-      $('inNotes').value = '';
-      setMode(settings.lastMode || 'miles');
+    }else{
+      $('inMiles').value='';$('inStart').value=lastOdoEnd();$('inEnd').value='';
+      $('inDT').value=toLocalInput(new Date());
+      $('inMpg').value=settings.mpg;$('inPrice').value=Number(settings.price).toFixed(2);
+      $('inNotes').value='';
+      setMode(settings.lastMode||'miles');
     }
-    $('sheet').scrollTop = 0;
-    $('sheetWrap').classList.add('open');
-    document.body.style.overflow = 'hidden';
+    $('sbody').scrollTop=0;
+    sheet.style.transform='';
+    sheet.classList.add('open');scrim.classList.add('open');
+    document.body.style.overflow='hidden';
+    if(!t&&mode==='miles')$('inMiles').focus({preventScroll:true});
   }
   function closeSheet(){
-    $('sheetWrap').classList.remove('open');
-    document.body.style.overflow = '';
-    editingId = null;
+    if(document.activeElement)document.activeElement.blur();
+    sheet.style.transform='';sheet.classList.remove('open');scrim.classList.remove('open');
+    document.body.style.overflow='';editingId=null;
   }
-
   function saveTrip(){
-    var d = draft();
-    if (mode === 'miles'){
-      if (!(d.miles > 0)) return showErr('Enter the miles driven');
-    } else {
-      if (!(d.odoStart >= 0) || !isFinite(d.odoStart)) return showErr('Enter the start reading');
-      if (!isFinite(d.odoEnd)) return showErr('Enter the end reading');
-      if (d.odoEnd <= d.odoStart) return showErr('End reading must be higher than start');
+    var d=draft();
+    if(mode==='miles'){if(!(d.miles>0))return showErr('Enter the miles driven');}
+    else{
+      if(!isFinite(d.odoStart)||d.odoStart<0)return showErr('Enter the start reading');
+      if(!isFinite(d.odoEnd))return showErr('Enter the end reading');
+      if(d.odoEnd<=d.odoStart)return showErr('End reading must be higher than start');
     }
-    if (!(d.mpg > 0)) return showErr('Enter a valid MPG');
-    if (!(d.price >= 0) || !isFinite(d.price)) return showErr('Enter a valid price per gallon');
-    var dt = $('inDT').value || toLocalInput(new Date());
-    var trip = {
-      id: editingId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
-      dt: dt.slice(0, 16),
-      mode: mode,
-      miles: mode === 'miles' ? d.miles : null,
-      odoStart: mode === 'odo' ? d.odoStart : null,
-      odoEnd: mode === 'odo' ? d.odoEnd : null,
-      mpg: d.mpg,
-      price: d.price,
-      notes: $('inNotes').value.trim()
-    };
-    if (editingId){
-      trips = trips.map(function(x){ return x.id === editingId ? trip : x; });
-    } else {
-      trips.push(trip);
-      settings.lastMode = mode; saveSettings();
-    }
-    saveTrips();
-    closeSheet();
+    if(!(d.mpg>0))return showErr('Enter a valid MPG');
+    if(!isFinite(d.price)||d.price<0)return showErr('Enter a valid gas price');
+    var dt=($('inDT').value||toLocalInput(new Date())).slice(0,16);
+    var trip={id:editingId||(Date.now().toString(36)+Math.random().toString(36).slice(2,6)),dt:dt,mode:mode,
+      miles:mode==='miles'?d.miles:null,odoStart:mode==='odo'?d.odoStart:null,odoEnd:mode==='odo'?d.odoEnd:null,
+      mpg:d.mpg,price:d.price,notes:$('inNotes').value.trim()};
+    if(editingId)trips=trips.map(function(x){return x.id===editingId?trip:x;});
+    else{trips.push(trip);settings.lastMode=mode;saveSettings();}
+    saveTrips();closeSheet();
+    if(tab==='settings')tab='log';
     render();
+  }
+  function deleteTrip(){
+    if(!editingId||!confirm('Delete this trip?'))return;
+    var id=editingId;trips=trips.filter(function(x){return x.id!==id;});
+    saveTrips();closeSheet();render();
   }
 
-  function deleteTrip(){
-    if (!editingId) return;
-    if (!confirm('Delete this trip?')) return;
-    var id = editingId;
-    trips = trips.filter(function(x){ return x.id !== id; });
-    saveTrips();
-    closeSheet();
-    render();
-  }
+  /* drag to dismiss */
+  (function(){
+    var y0=null,dy=0;
+    function start(e){y0=(e.touches?e.touches[0]:e).clientY;dy=0;sheet.classList.add('drag');}
+    function move(e){if(y0===null)return;dy=Math.max(0,(e.touches?e.touches[0]:e).clientY-y0);sheet.style.transform='translateY('+dy+'px)';}
+    function end(){if(y0===null)return;sheet.classList.remove('drag');y0=null;if(dy>110)closeSheet();else sheet.style.transform='';}
+    ['grab','shead'].forEach(function(id){$(id).addEventListener('touchstart',function(e){if(e.target.closest('button'))return;start(e);},{passive:true});});
+    window.addEventListener('touchmove',move,{passive:true});
+    window.addEventListener('touchend',end);
+  })();
 
   /* ---------- CSV ---------- */
-  function cell(v){ v = v === null || v === undefined ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function cell(v){v=v===null||v===undefined?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
   function exportCSV(){
-    if (!trips.length){ alert('No trips to export'); return; }
-    var rows = [['Date', 'Time', 'Miles', 'Odometer Start', 'Odometer End', 'MPG', 'Price/Gal', 'Gallons', 'Cost', 'Notes']];
-    trips.slice().sort(function(a, b){ return a.dt < b.dt ? -1 : a.dt > b.dt ? 1 : 0; }).forEach(function(t){
-      var c = calc(t), d = parseDT(t.dt);
-      rows.push([
-        (d.getMonth()+1) + '/' + d.getDate() + '/' + d.getFullYear(),
-        timeLabel(t.dt),
-        c.mi.toFixed(1),
-        t.mode === 'odo' ? t.odoStart : '',
-        t.mode === 'odo' ? t.odoEnd : '',
-        t.mpg,
-        Number(t.price).toFixed(2),
-        c.gal.toFixed(3),
-        c.cost.toFixed(2),
-        t.notes || ''
-      ]);
+    if(!trips.length){alert('No trips to export');return;}
+    var rows=[['Date','Time','Miles','Odometer Start','Odometer End','MPG','Price/Gal','Gallons','Cost','Notes']];
+    trips.slice().sort(function(a,b){return a.dt<b.dt?-1:a.dt>b.dt?1:0;}).forEach(function(t){
+      var c=calc(t),d=parseDT(t.dt);
+      rows.push([(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear(),timeLabel(t.dt),c.mi.toFixed(1),t.mode==='odo'?t.odoStart:'',t.mode==='odo'?t.odoEnd:'',t.mpg,Number(t.price).toFixed(2),c.gal.toFixed(3),c.cost.toFixed(2),t.notes||'']);
     });
-    var tot = sum(trips);
-    rows.push(['Total', '', tot.mi.toFixed(1), '', '', '', '', tot.gal.toFixed(3), tot.cost.toFixed(2), '']);
-    var csv = rows.map(function(r){ return r.map(cell).join(','); }).join('\r\n');
-    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a');
-    var n = new Date();
-    a.href = URL.createObjectURL(blob);
-    a.download = 'mileage-log-' + n.getFullYear() + '-' + pad(n.getMonth()+1) + '-' + pad(n.getDate()) + '.csv';
-    document.body.appendChild(a); a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    var tot=sum(trips);
+    rows.push(['Total','',tot.mi.toFixed(1),'','','','',tot.gal.toFixed(3),tot.cost.toFixed(2),'']);
+    var csv=rows.map(function(r){return r.map(cell).join(',');}).join('\r\n');
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a'),n=new Date();
+    a.href=URL.createObjectURL(blob);a.download='mileage-log-'+n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())+'.csv';
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
   }
 
-  /* ---------- Events ---------- */
-  document.querySelectorAll('.tabs button').forEach(function(b){
-    b.addEventListener('click', function(){ tab = b.dataset.tab; window.scrollTo(0, 0); render(); });
+  /* ---------- events ---------- */
+  document.querySelectorAll('.tabbar button').forEach(function(b){b.addEventListener('click',function(){if(tab===b.dataset.tab)return;tab=b.dataset.tab;window.scrollTo(0,0);render();});});
+  $('addBtn').addEventListener('click',function(){openSheet(null);});
+  view.addEventListener('click',function(e){
+    var r=e.target.closest('button.row[data-id]');if(r){openSheet(r.dataset.id);return;}
+    var p=e.target.closest('#perSeg button');if(p&&p.dataset.v!==period){period=p.dataset.v;renderTotals();}
   });
-  $('fab').addEventListener('click', function(){ openSheet(null); });
-  view.addEventListener('click', function(e){
-    var r = e.target.closest('.row.tap'); if (r){ openSheet(r.dataset.id); return; }
-    var p = e.target.closest('#perSeg button'); if (p){ period = p.dataset.p; renderTotals(); }
-  });
-  document.querySelectorAll('#modeSeg button').forEach(function(b){ b.addEventListener('click', function(){ setMode(b.dataset.mode); }); });
-  ['inMiles', 'inStart', 'inEnd', 'inMpg', 'inPrice'].forEach(function(id){ $(id).addEventListener('input', function(){ hideErr(); updatePreview(); }); });
-  $('cancelBtn').addEventListener('click', closeSheet);
-  $('saveBtn').addEventListener('click', saveTrip);
-  $('delBtn').addEventListener('click', deleteTrip);
-  $('sheetWrap').addEventListener('click', function(e){ if (e.target === $('sheetWrap')) closeSheet(); });
+  $('modeSeg').querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.v);});});
+  ['inMiles','inStart','inEnd','inMpg','inPrice'].forEach(function(id){$(id).addEventListener('input',function(){hideErr();updatePreview();});});
+  $('cancelBtn').addEventListener('click',closeSheet);
+  $('saveBtn').addEventListener('click',saveTrip);
+  $('delBtn').addEventListener('click',deleteTrip);
+  scrim.addEventListener('click',closeSheet);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('open'))closeSheet();});
+  window.addEventListener('scroll',function(){$('nav').classList.toggle('solid',window.scrollY>38);},{passive:true});
 
+  $('hdrDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   render();
 })();
 </script>
