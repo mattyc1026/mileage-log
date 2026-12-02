@@ -1227,7 +1227,7 @@ button.row:active{background:var(--fill)}
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {initializeFirestore,persistentLocalCache,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-const app=initializeApp({apiKey:["AIza","SyApgM-uMCAth","LFg6LTmx3aoA1YMfNt85kY"].join(""),authDomain:"gastrax.firebaseapp.com",projectId:"gastrax",storageBucket:"gastrax.firebasestorage.app",messagingSenderId:"1086010628303",appId:"1:1086010628303:web:e92cfcda014db308b5ffba"});
+const app=initializeApp({apiKey:"AIzaSyApgM-uMCAthLFg6LTmx3aoA1YMfNt85kY",authDomain:"gastrax.firebaseapp.com",projectId:"gastrax",storageBucket:"gastrax.firebasestorage.app",messagingSenderId:"1086010628303",appId:"1:1086010628303:web:e92cfcda014db308b5ffba"});
 const auth=getAuth(app);
 let db;
 try{db=initializeFirestore(app,{localCache:persistentLocalCache(),ignoreUndefinedProperties:true});}catch(e){db=initializeFirestore(app,{ignoreUndefinedProperties:true});}
