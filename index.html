@@ -1124,7 +1124,7 @@ button.row:active{background:var(--fill)}
     var dark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
     lmap=L.map('map',{zoomControl:false,attributionControl:true}).setView([39.8,-98.6],4);
     lmap.attributionControl.setPrefix(false);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(dark?'dark_all':'rastertiles/voyager')+'/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(lmap);
+    L.tileLayer('https://basemaps.cartocdn.com/rastertiles/'+(dark?'dark_all':'voyager')+'/{z}/{x}/{y}{r}.png?key=cb1_5krb_1_e11c71fd3411cad0a0fd4dcb',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors &copy; CARTO'}).addTo(lmap);
     lline=L.polyline([],{color:'#0A84FF',weight:6,opacity:.92,lineCap:'round',lineJoin:'round'}).addTo(lmap);
     lme=L.circleMarker([0,0],{radius:8,color:'#fff',weight:3,fillColor:'#0A84FF',fillOpacity:1});
     lmap.on('dragstart',function(){follow=false;$('recenter').classList.remove('off');});
